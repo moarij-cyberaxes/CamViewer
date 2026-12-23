@@ -11,18 +11,20 @@ jobs:
   build:
     runs-on: windows-2022
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
         with:
           persist-credentials: false
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '21'
-      - uses: android-actions/setup-android@v3
       - name: Install Android and Rust tools
         shell: pwsh
         run: |
-          sdkmanager "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
+          $manager = Get-ChildItem "$env:ANDROID_HOME\cmdline-tools" -Recurse -Filter sdkmanager.bat |
+            Sort-Object FullName -Descending | Select-Object -First 1
+          if (!$manager) { throw "No sdkmanager.bat under $env:ANDROID_HOME" }
+          & $manager.FullName "--sdk_root=$env:ANDROID_HOME" "platforms;android-36" "build-tools;36.0.0" "ndk;28.2.13676358"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           rustup toolchain install stable-x86_64-pc-windows-gnu --profile minimal --target "aarch64-linux-android,armv7-linux-androideabi"
       - name: Build and sign test APK
@@ -34,7 +36,7 @@ jobs:
           export BT="$SDK/build-tools/36.0.0"
           export NDK_BIN="$SDK/ndk/28.2.13676358/toolchains/llvm/prebuilt/windows-x86_64/bin"
           bash build-android.sh
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: CamViewer-Android
           path: target/apk/CamViewer.apk
