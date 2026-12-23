@@ -2,8 +2,9 @@
 # Build and sign CamViewer.apk. Run from this folder.
 set -euo pipefail
 source tools/env.sh
-SDK="$HOME/android-sdk"; BT="$SDK/build-tools/android-16"; JAR="$SDK/platforms/android-36/android.jar"
-export JAVA_HOME="$(ls -d "/c/Program Files/Java/jdk-21"* | head -1)"; export PATH="$JAVA_HOME/bin:$PATH"
+SDK="${SDK:-$HOME/android-sdk}"; BT="${BT:-$SDK/build-tools/android-16}"; JAR="$SDK/platforms/android-36/android.jar"
+export JAVA_HOME="${JAVA_HOME:-$(ls -d "/c/Program Files/Java/jdk-21"* | head -1)}"
+export PATH="$(cygpath -u "$JAVA_HOME")/bin:$PATH"
 W="$(cygpath -m "$NDK_BIN")"; O=target/apk
 export CARGO_TARGET_AARCH64_LINUX_ANDROID_LINKER="$W/aarch64-linux-android26-clang.cmd"
 export CARGO_TARGET_ARMV7_LINUX_ANDROIDEABI_LINKER="$W/armv7a-linux-androideabi26-clang.cmd"
@@ -26,7 +27,7 @@ P
 # Updates install over the old app only when signed with this same key. Keep both files, and keep them private.
 if [ ! -f android/signing.keystore ]; then
   python -c "import secrets; print(secrets.token_urlsafe(24), end='')" > android/signing.pass
-  "$(ls "/c/Program Files/Java/"*/bin/keytool.exe | head -1)" -genkeypair -keystore android/signing.keystore -storepass:file android/signing.pass \
+  keytool -genkeypair -keystore android/signing.keystore -storepass:file android/signing.pass \
     -alias camviewer -keyalg RSA -keysize 3072 -validity 10000 -dname "CN=CamViewer"
 fi
 java -jar "$(cygpath -m "$BT/lib/apksigner.jar")" sign --ks android/signing.keystore --ks-pass file:android/signing.pass --out "$O/CamViewer.apk" "$O/aligned.apk"

@@ -1,5 +1,5 @@
 # Tools for building CamViewer. Use: source tools/env.sh
-NDK_BIN="$HOME/android-sdk/ndk/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/bin"
+NDK_BIN="${NDK_BIN:-$HOME/android-sdk/ndk/android-ndk-r28c/toolchains/llvm/prebuilt/windows-x86_64/bin}"
 RUST_LIB="$HOME/.rustup/toolchains/stable-x86_64-pc-windows-gnu/lib/rustlib/x86_64-pc-windows-gnu/bin"
 export CAMVIEWER_CLANG="$(cygpath -m "$NDK_BIN/clang.exe")"
 export PATH="$HOME/.cargo/bin:$PWD/target/tools:$PATH"
